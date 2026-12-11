@@ -164,6 +164,32 @@ describe('LockManager', () => {
       expect(lockManager.getActiveJobCount()).toBe(0);
     });
 
+    it('should not untrack a newer run of the same job with a different token', () => {
+      const mockWorkerContext: LockManagerWorkerContext = {
+        extendJobLocks: async () => [],
+        emit: () => true,
+        trace: async (_, __, ___, callback) => callback(),
+        name: 'test-queue',
+      };
+
+      const lockManager = new LockManager(mockWorkerContext, {
+        lockRenewTime: 5000,
+        lockDuration: 30000,
+        workerId: 'worker-1',
+      });
+
+      lockManager.trackJob('job-1', 'token-1', Date.now());
+      lockManager.trackJob('job-1', 'token-2', Date.now());
+      expect(lockManager.getActiveJobCount()).toBe(1);
+
+      lockManager.untrackJob('job-1', 'token-1');
+      expect(lockManager.getActiveJobCount()).toBe(1);
+      expect(lockManager.getTrackedJobIds()).toEqual(['job-1']);
+
+      lockManager.untrackJob('job-1', 'token-2');
+      expect(lockManager.getActiveJobCount()).toBe(0);
+    });
+
     it('should not track jobs after being closed', async () => {
       const mockWorkerContext: LockManagerWorkerContext = {
         extendJobLocks: async () => [],

@@ -121,6 +121,15 @@ export const MIGRATIONS: readonly Migration[] = [
     minClientVersion: 6,
     load: () => loadMigrationSql('0013_get_range_ascending.sql'),
   },
+  {
+    version: 14,
+    name: '0014_reliable_promotion_and_scheduler_lock',
+    // Function-body fixes only (CREATE OR REPLACE, identical signatures), so
+    // clients from the same major keep working against the updated schema.
+    minClientVersion: 6,
+    load: () =>
+      loadMigrationSql('0014_reliable_promotion_and_scheduler_lock.sql'),
+  },
 ];
 
 /**
